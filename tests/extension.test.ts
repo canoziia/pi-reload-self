@@ -26,7 +26,7 @@ interface RegisteredTool {
         setEditorText?: (text: string) => void;
       };
     },
-  ) => Promise<{ content: Array<{ type: "text"; text: string }>; details: unknown }>;
+  ) => Promise<{ content: Array<{ type: "text"; text: string }>; details: unknown; terminate?: boolean }>;
 }
 
 interface FakeCommandContext {
@@ -84,6 +84,7 @@ test("tool refuses to queue reload without explicit state loss confirmation", as
   });
 
   assert.equal(sentUserMessages.length, 0);
+  assert.equal(result.terminate, undefined);
   assert.match(result.content[0]?.text ?? "", /confirm_state_loss: true/);
 });
 
@@ -116,7 +117,8 @@ test("tool schedules reload after runtime exposes reload on tool context", async
   assert.deepEqual(sentUserMessages, [
     { content: "continue after reload", options: { deliverAs: "followUp" } },
   ]);
-  assert.match(result.content[0]?.text ?? "", /after the current response finishes/);
+  assert.equal(result.terminate, true);
+  assert.match(result.content[0]?.text ?? "", /after this turn ends/);
 });
 
 test("tool waits for idle before scheduled reload", async () => {
@@ -151,7 +153,8 @@ test("tool waits for idle before scheduled reload", async () => {
   assert.deepEqual(sentUserMessages, [
     { content: "continue after reload", options: { deliverAs: "followUp" } },
   ]);
-  assert.match(result.content[0]?.text ?? "", /after the current response finishes/);
+  assert.equal(result.terminate, true);
+  assert.match(result.content[0]?.text ?? "", /after this turn ends/);
 });
 
 test("tool provides manual command when tool context cannot reload", async () => {

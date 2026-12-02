@@ -129,10 +129,11 @@ export default async function reloadSelfExtension(pi: ExtensionAPI): Promise<voi
             {
               type: "text",
               text:
-                "Pi reload will run after the current response finishes. The provided continuation prompt will be sent by the reloaded extension runtime.",
+                "Pi reload will run immediately after this turn ends. The provided continuation prompt will be sent by the reloaded extension runtime.",
             },
           ],
           details: { queued: true, reason: "scheduled-after-idle" },
+          terminate: true,
         };
       }
 
